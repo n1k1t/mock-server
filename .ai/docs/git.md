@@ -16,7 +16,7 @@ Rules for commits in the repository.
 ```
 
 - `<type>` — required, lower case, one of the types below.
-- `(<scope>)` — optional, lower case, the affected area of the project: `llm`, `providers`, `tools`, `router`, `hooks`, `mcp`, `pipeline`, `steps`, `session`, `report`, `content`, `meta`, `deps`, etc.
+- `(<scope>)` — optional, lower case, the affected area of the project: `server`, `transports`, `endpoints`, `providers`, `history`, `containers`, `cache`, `expectations`, `operators`, `client`, `gui`, `config`, `logger`, `meta`, `skills`, `deps`, etc.
 - `!` — optional, marks a breaking change of the public API (exported classes, methods, types, options).
 - `<summary>` — required:
   - imperative mood, present tense: `add`, `fix`, `remove` (not `added`, `fixes`);
@@ -45,19 +45,19 @@ Rules for commits in the repository.
 ## Examples
 
 ```
-feat(hooks): add fatal flag for ai errors
+feat(operators): add regexp matching to the has operator
 ```
 
 ```
-fix(tools): return relative paths in grep and glob output
+fix(transports): send correct content-encoding on forwarded request
 ```
 
 ```
-fix(providers): send json schema to deepseek over proxy
+fix(gui): delete containers from the settings section
 ```
 
 ```
-refactor(pipeline): move error sequence to the steps module
+refactor(server): move redis access to the redis service
 ```
 
 ```
@@ -65,16 +65,16 @@ build: update typescript to 5.9
 ```
 
 ```
-feat(router)!: require setup method for custom routers
+feat(client)!: return plain expectation from create method
 
-BREAKING CHANGE: `Router` subclasses must implement `setup()`
-before the first request.
+BREAKING CHANGE: `client.createExpectation()` resolves with
+`Expectation['TPlain']` instead of the `Expectation` instance.
 ```
 
 ## Rules
 
 - One commit — one logical change. Do not mix a feature, a refactoring and dependency updates in one commit.
-- Run `npm run build:check` before commit. The `pre-commit` hook runs `npm test`: do not skip it with `--no-verify`.
-- Do not commit build artifacts (`lib/`, `*.tsbuildinfo`, coverage reports except `coverage/cobertura-coverage.xml`) and secrets (`.env`).
-- Version commits (`1.0.12`) are created by `npm version` only and are not written manually: `preversion` runs the type check and tests, `postversion` builds the package and pushes the commit and the tag.
+- Run `npm test` before commit. The `pre-commit` hook runs `npm run build:check` (server and GUI type check): do not skip it with `--no-verify`.
+- Do not commit build artifacts (`lib/`, `public/`, `*.tsbuildinfo`, coverage reports except `coverage/cobertura-coverage.xml`) and secrets (`.env`).
+- Version commits (`1.2.7`) are created by `npm version` only and are not written manually: `preversion` runs tests, `postversion` builds the package and pushes the commit and the tag.
 - AI agents commit only when explicitly asked.
