@@ -1,7 +1,8 @@
-import JsonFormatter from '../../../../../../package.json-formatter';
 import hbs from 'handlebars';
 
 import { Component } from '../../models';
+
+import JsonFormatter from '../../../assets/json-formatter/json-formatter.esm';
 import context from '../../context';
 
 const template = hbs.compile(require('./template.hbs'));
