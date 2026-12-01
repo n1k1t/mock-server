@@ -6,6 +6,7 @@ import { from } from 'rxjs';
 import type { Expectation, IExpectationSchemaForward } from '../../../expectations';
 import type { WsRequestContext } from './context';
 
+import { compileQuerySerializer } from '../../utils';
 import { formatHeaders } from '../../../utils';
 import { Logger } from '../../../logger';
 import {
@@ -162,6 +163,7 @@ export class WsExecutor extends Executor<WsRequestContext> {
     schema: IExpectationSchemaForward
   ): Promise<IWebSocketConfiguration> {
     const url = new URL(schema.url ?? incoming.path, schema.baseUrl);
+    const serializeQuery = compileQuerySerializer(schema.options?.query);
 
     return {
       timeout: schema.timeout,
@@ -174,6 +176,7 @@ export class WsExecutor extends Executor<WsRequestContext> {
 
       ...(schema.url && { url: schema.url }),
       ...(schema.baseUrl && { baseURL: schema.baseUrl, url: incoming.path }),
+      ...(serializeQuery && { serializeQuery }),
 
       query: <ParsedUrlQueryInput>context.incoming.query,
     };

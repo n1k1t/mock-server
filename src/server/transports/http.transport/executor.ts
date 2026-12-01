@@ -8,7 +8,7 @@ import type { Expectation, IExpectationSchemaForward } from '../../../expectatio
 import type { HttpRequestContext } from './context';
 
 import { formatHeaders } from '../../../utils';
-import { parsePayload } from '../../utils';
+import { compileQuerySerializer, parsePayload } from '../../utils';
 import { Logger } from '../../../logger';
 import {
   definePayloadType,
@@ -158,6 +158,8 @@ export class HttpExecutor extends Executor<HttpRequestContext> {
     const url = new URL(schema.url ?? incoming.path, schema.baseUrl);
     const isSecured = url.protocol.includes('https');
 
+    const serializeQuery = compileQuerySerializer(schema.options?.query);
+
     return {
       timeout: schema.timeout ?? 30000,
       method: incoming.method,
@@ -178,6 +180,8 @@ export class HttpExecutor extends Executor<HttpRequestContext> {
 
       params: context.incoming.query,
       data: incoming.raw.data,
+
+      ...(serializeQuery && { paramsSerializer: serializeQuery }),
 
       ...((schema.proxy && !isSecured) && { proxy: schema.proxy }),
       ...((schema.proxy && isSecured) && {

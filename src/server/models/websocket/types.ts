@@ -7,6 +7,8 @@ export interface IWebSocketConfiguration extends ClientOptions {
 
   signal?: AbortSignal;
   query?: ParsedUrlQueryInput;
+  /** Custom serializer of `query` (default `qs.stringify`) */
+  serializeQuery?: (query: ParsedUrlQueryInput) => string;
 
   /** Milliseconds */
   timeout?: number;

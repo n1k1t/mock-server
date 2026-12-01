@@ -4,8 +4,8 @@ import _ from 'lodash';
 import type { IRequestConfiguration } from './errors';
 import type { IEndpointResponse } from '../server';
 
+import { Expectation, serializeExpectationForwardSchema, serializeExpectationSchema } from '../expectations';
 import { ConnectionError, InternalServerError, ValidationError } from './errors';
-import { Expectation, serializeExpectationSchema } from '../expectations';
 
 export const handleRequestError = (error: AxiosError<IEndpointResponse<any>>) => {
   const configuration: IRequestConfiguration = {
@@ -37,5 +37,6 @@ export const prepareExpectationBodyToRequest = <T extends Partial<Expectation['T
     ...body.schema,
     ...(body.schema?.request && { request: serializeExpectationSchema(body.schema.request) }),
     ...(body.schema?.response && { response: serializeExpectationSchema(body.schema.response) }),
+    ...(body.schema?.forward && { forward: serializeExpectationForwardSchema(body.schema.forward) }),
   }
 });

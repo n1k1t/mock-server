@@ -6,6 +6,7 @@ import { TRequestPayloadType } from '../types';
 import { parseJsonSafe } from '../../utils';
 
 export * from './validation';
+export * from './query';
 export * from './rx';
 
 const xmlBuilder = new XMLBuilder({ ignoreAttributes: false });

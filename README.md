@@ -551,6 +551,41 @@ await server.client.createExpectation<SearchRequest>(({ $ }) => ({
 }));
 ```
 
+### Customizing Query Serialization of Forwarded Request
+
+By default the HTTP forwarding serializes arrays as `a[]=1&a[]=2` (`axios`) and WebSocket forwarding uses `qs.stringify`. Use `forward.options.query` to pass [qs](https://www.npmjs.com/package/qs) options (`arrayFormat`, `allowDots`, `skipNulls`, `encode`, `encodeValuesOnly`, `format`) or a custom `serialize` function. The `serialize` function has priority over other options and is sent as a string by `RemoteClient`, so it must not use variables from the outer scope.
+
+> With `encode: false` HTTP forwarding fails if the query contains characters that are not allowed in URL (e.g. spaces). Use `encodeValuesOnly: true` to keep keys readable instead.
+
+```ts
+await server.client.createExpectation(({ $ }) => ({
+  schema: {
+    request: $.has('incoming.path', { $value: '/api/items' }),
+    forward: {
+      baseUrl: 'https://api.example.com',
+      options: {
+        // '/api/items?ids=1&ids=2'
+        query: { arrayFormat: 'repeat' },
+      },
+    },
+  },
+}));
+
+await server.client.createExpectation(({ $ }) => ({
+  schema: {
+    request: $.has('incoming.path', { $value: '/api/search' }),
+    forward: {
+      baseUrl: 'https://api.example.com',
+      options: {
+        query: {
+          serialize: (query) => new URLSearchParams(<Record<string, string>>query).toString(),
+        },
+      },
+    },
+  },
+}));
+```
+
 ### WebSocket Forwarding and Manipulation
 
 You can forward WebSocket connections to a real server and manipulate the message stream on the fly.

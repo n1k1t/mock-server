@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { v4 as genUid } from 'uuid';
 import { ValueError } from '@n1k1t/typebox/errors';
 
-import { mergeMetaTags, serializeExpectationSchema } from '../utils';
+import { mergeMetaTags, serializeExpectationForwardSchema, serializeExpectationSchema } from '../utils';
 import { ExpectationOperator } from './operator';
 import {
   IExpectationMeta,
@@ -69,6 +69,7 @@ export class Expectation<TContext extends IExpectationSchemaContext<any> = any> 
     schema: {
       request: this.schema.request ? serializeExpectationSchema(this.schema.request) : undefined,
       response: this.schema.response ? serializeExpectationSchema(this.schema.response) : undefined,
+      forward: this.schema.forward ? serializeExpectationForwardSchema(this.schema.forward) : undefined,
     },
   };
 
@@ -110,6 +111,8 @@ export class Expectation<TContext extends IExpectationSchemaContext<any> = any> 
 
         request: this.serialized.schema.request,
         response: this.serialized.schema.response,
+
+        ...(this.serialized.schema.forward && { forward: this.serialized.schema.forward }),
       },
     };
   }

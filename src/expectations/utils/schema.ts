@@ -6,6 +6,7 @@ import {
   IExpectationSchema,
   LExpectationFlatOperator,
   TExpectationFlatOperator,
+  IExpectationSchemaForward,
   IExpectationOperatorsSchema,
 } from '../types';
 
@@ -58,3 +59,14 @@ export const serializeExpectationSchema = <T extends IExpectationOperatorsSchema
 
   return cloned;
 }
+
+/** Converts functions of forward schema to strings to send it as JSON */
+export const serializeExpectationForwardSchema = (schema: IExpectationSchemaForward): IExpectationSchemaForward => {
+  const serialize = schema.options?.query?.serialize;
+
+  if (typeof serialize !== 'function') {
+    return schema;
+  }
+
+  return _.set(clone(schema), 'options.query.serialize', serialize.toString());
+};

@@ -280,6 +280,24 @@ await server.client.createExpectation(({ $ }) => ({
 }));
 ```
 
+### Forwarded Query Serialization
+
+Use `forward.options.query` to set `qs.stringify` options (`arrayFormat`: `indices` | `brackets` | `repeat` | `comma`, `allowDots`, `skipNulls`, `encode`, `encodeValuesOnly`, `format`) or a custom `serialize: (query) => string` function. `serialize` has priority. It is sent as a string by `RemoteClient`, so it must not use outer scope variables. Works for HTTP and WS forwarding.
+
+With `encode: false` HTTP forwarding fails if the query contains characters that are not allowed in URL (e.g. spaces). Use `encodeValuesOnly: true` to keep keys readable instead.
+
+```ts
+await server.client.createExpectation(({ $ }) => ({
+  schema: {
+    request: $.has('incoming.path', { $value: '/api/items' }),
+    forward: {
+      baseUrl: 'https://api.com',
+      options: { query: { arrayFormat: 'repeat' } }, // ?ids=1&ids=2
+    },
+  },
+}));
+```
+
 ### WebSocket Forwarding and Manipulation
 
 ```ts

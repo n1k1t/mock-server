@@ -6,7 +6,7 @@ import type * as rxjs from 'rxjs';
 import type { Observable } from 'rxjs';
 import type { faker } from '@faker-js/faker';
 
-import type { ConvertTupleToUnion, ExtractObjectValueByPath, OverrideObject, PartialDeep } from '../../types';
+import type { ConvertTupleToUnion, ExtractObjectValueByPath, OverrideObject, PartialDeep, TFunction } from '../../types';
 import type { MetaContext } from '../meta';
 import type { Logger } from '../logger';
 import type {
@@ -205,6 +205,40 @@ export interface IExpectationOperatorsSchema<
   $exec?: operators.$exec<TContext>['TSchema'];
 };
 
+export interface IExpectationSchemaForwardQuery {
+  /**
+   * Custom serializer of the forwarded query. Has priority over other options.
+   * A string is compiled as a function source (functions are sent as strings by `RemoteClient`)
+   *
+   * @example
+   * ```ts
+   * serialize: (query) => new URLSearchParams(query).toString()
+   * ```
+   */
+  serialize?: string | TFunction<string, [Record<string, unknown>]>;
+
+  /**
+   * Options of `qs.stringify`
+   *
+   * - `indices`: `a[0]=1&a[1]=2`
+   * - `brackets`: `a[]=1&a[]=2`
+   * - `repeat`: `a=1&a=2`
+   * - `comma`: `a=1,2`
+   */
+  arrayFormat?: 'indices' | 'brackets' | 'repeat' | 'comma';
+  /** Uses dot notation for nested objects `a.b=1` instead of `a[b]=1` */
+  allowDots?: boolean;
+  /** Skips keys with `null` values */
+  skipNulls?: boolean;
+
+  /** Disables encoding. HTTP forwarding fails on unescaped characters (e.g. spaces) */
+  encode?: boolean;
+  /** Encodes only values, keeps keys as is `a[b]=c%20d` */
+  encodeValuesOnly?: boolean;
+  /** `RFC1738` encodes spaces as `+`, `RFC3986` as `%20` (default `RFC3986`) */
+  format?: 'RFC1738' | 'RFC3986';
+}
+
 export interface IExpectationSchemaForward {
   /** Helps to disable forwarding using `overrides` (default `true`) */
   isEnabled?: boolean;
@@ -222,6 +256,12 @@ export interface IExpectationSchemaForward {
   options?: {
     /** Rewrites the `Host` header by forwarding url. Default is `true` */
     overrideHost?: boolean;
+
+    /**
+     * Customizes serialization of the forwarded query.
+     * By default HTTP uses the `axios` serializer and WS uses `qs.stringify`
+     */
+    query?: IExpectationSchemaForwardQuery;
   };
 
   proxy?: {

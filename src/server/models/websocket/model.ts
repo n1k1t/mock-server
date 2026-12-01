@@ -215,7 +215,11 @@ export class WebSocket<TIncoming = any, TOutgoing = any> {
   }
 
   static build<TIncoming, TOutgoing = any>(configuration: IWebSocketConfiguration) {
-    const query = configuration.query ? `?${qs.stringify(configuration.query)}` : '';
+    const serialized = configuration.query
+      ? (configuration.serializeQuery ?? qs.stringify)(configuration.query)
+      : '';
+
+    const query = serialized ? `?${serialized}` : '';
     const url = configuration.url
       ? configuration.baseURL
         ? `${configuration.baseURL.replace(/\/$/, '')}/${configuration.url.replace(/^\//, '')}${query}`
