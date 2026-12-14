@@ -17,7 +17,9 @@ export const parsePayload = (payload: unknown, expected?: TRequestPayloadType): 
   type: TRequestPayloadType;
   data?: unknown;
 } => {
-  if (expected === 'binary') {
+  // `binary` is only a hint for raw bytes: values set by expectations (objects, strings, etc.)
+  // must be parsed as usual, otherwise they are dropped from the payload
+  if (expected === 'binary' && (payload === undefined || payload instanceof Buffer)) {
     return {
       type: 'binary',
     };
